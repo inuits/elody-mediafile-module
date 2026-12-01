@@ -143,6 +143,7 @@ export const mediafileSchema = gql`
       basicCsv: Boolean!
       includeAssetCsv: Boolean!
       downloadEntity: EntityInput!
+      entityNameKey: String
     ): Entity
     GenerateOcrWithAsset(
       assetId: String!

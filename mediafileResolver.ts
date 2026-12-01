@@ -31,7 +31,14 @@ export const mediafileResolver: Resolvers<ContextValue> = {
     },
     DownloadItemsInZip: async (
       _source,
-      { entities, mediafiles, basicCsv, includeAssetCsv, downloadEntity },
+      {
+        entities,
+        mediafiles,
+        basicCsv,
+        includeAssetCsv,
+        downloadEntity,
+        entityNameKey,
+      },
       { dataSources }
     ) => {
       if (!dataSources.TranscodeService)
@@ -64,7 +71,8 @@ export const mediafileResolver: Resolvers<ContextValue> = {
             (metadata: Metadata) => metadata.key === 'title'
           )[0].value,
           basic_csv: basicCsv,
-          include_asset_csv: includeAssetCsv
+          include_asset_csv: includeAssetCsv,
+          entity_name_key: entityNameKey
         });
       } catch (e) {
         throw new GraphQLError(
