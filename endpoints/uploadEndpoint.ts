@@ -1,4 +1,10 @@
-import { AuthRESTDataSource, getCurrentEnvironment, extractErrorCode } from 'base-graphql';
+import {
+  AuthRESTDataSource,
+  getCurrentEnvironment,
+  extractErrorCode,
+  rejectedWithoutToken,
+  uploadErrorBody,
+} from 'base-graphql';
 import { Express, Request, Response } from 'express';
 import { EntityInput, Entitytyping } from '../generated-types/type-defs';
 import { Environment } from 'base-graphql';
@@ -8,6 +14,8 @@ export const applyUploadEndpoint = (app: Express) => {
   app.post(
     '/api/upload/batch',
     async (request: Request, response: Response) => {
+      const clientIp = request.headers['x-forwarded-for'] as string;
+      if (await rejectedWithoutToken(request, response, clientIp)) return;
       try {
         const filename: string = request.query['filename'] as string;
         const isDryRun: boolean = !!request.query['dry_run'];
@@ -23,12 +31,7 @@ export const applyUploadEndpoint = (app: Express) => {
         const chunks: Buffer[] = [];
 
         request.on('data', (chunk: Buffer) => {
-          try {
-            chunks.push(chunk);
-          } catch (e) {
-            console.log('Error while collecting file chunks:', e);
-            response.status(500).end(JSON.stringify(e));
-          }
+          chunks.push(chunk);
         });
 
         request.on('end', async () => {
@@ -40,7 +43,6 @@ export const applyUploadEndpoint = (app: Express) => {
             if (isDryRun) {
               const res = await __batchDryRun(
                 request,
-                response,
                 payload,
                 filename,
                 extraMediafileType,
@@ -50,7 +52,6 @@ export const applyUploadEndpoint = (app: Express) => {
             } else {
               const result = await __batchEntities(
                 request,
-                response,
                 payload,
                 filename,
                 mainJobId,
@@ -72,14 +73,14 @@ export const applyUploadEndpoint = (app: Express) => {
               );
             }
           } catch (e) {
-            console.log('Error while parsing response:', e);
-            response.status(500).end(JSON.stringify(e));
+            console.log('Error while uploading batch:', e);
+            response.status(extractErrorCode(e)).end(uploadErrorBody(e));
           }
         });
       } catch (exception: any) {
         response
           .status(extractErrorCode(exception))
-          .end(JSON.stringify(exception));
+          .end(uploadErrorBody(exception));
       }
     }
   );
@@ -108,7 +109,7 @@ export const applyUploadEndpoint = (app: Express) => {
       } catch (exception: any) {
         response
           .status(extractErrorCode(exception))
-          .end(JSON.stringify(exception));
+          .end(uploadErrorBody(exception));
       }
     }
   );
@@ -116,49 +117,41 @@ export const applyUploadEndpoint = (app: Express) => {
 
 const __batchDryRun = async (
   request: Request,
-  response: Response,
   payload: string | Buffer,
   filename: string,
   extraMediafileType: string | undefined,
   type: string | undefined
 ): Promise<any> => {
   const env: Environment = getCurrentEnvironment();
-  let result = undefined;
-  try {
-    const clientIp: string = request.headers['x-forwarded-for'] as string;
-    const acceptHeader: string = request.headers['accept'] as string || 'application/json';
-    const contentTypeHeader: string = request.headers['content-type'] as string || 'text/csv';
-    const datasource = new AuthRESTDataSource({
-      environment: env,
-      session: request.session,
-      clientIp,
-    });
-    const params = new URLSearchParams({
-      filename: filename,
-      dry_run: '1',
-      ...(extraMediafileType && { extra_mediafile_type: extraMediafileType }),
-      ...(type && { type: type }),
-    });
+  const clientIp: string = request.headers['x-forwarded-for'] as string;
+  const acceptHeader: string = request.headers['accept'] as string || 'application/json';
+  const contentTypeHeader: string = request.headers['content-type'] as string || 'text/csv';
+  const datasource = new AuthRESTDataSource({
+    environment: env,
+    session: request.session,
+    clientIp,
+  });
+  const params = new URLSearchParams({
+    filename: filename,
+    dry_run: '1',
+    ...(extraMediafileType && { extra_mediafile_type: extraMediafileType }),
+    ...(type && { type: type }),
+  });
 
-    result = await datasource.post(
-      `${env.api.collectionApiUrl}/batch?${params.toString()}`,
-      {
-        headers: {
-          'Content-Type': contentTypeHeader,
-          'Accept': acceptHeader,
-        },
-        body: payload,
-      }
-    );
-    return result;
-  } catch (exception: any) {
-    response.status(extractErrorCode(exception)).end(JSON.stringify(exception));
-  }
+  return await datasource.post(
+    `${env.api.collectionApiUrl}/batch?${params.toString()}`,
+    {
+      headers: {
+        'Content-Type': contentTypeHeader,
+        'Accept': acceptHeader,
+      },
+      body: payload,
+    }
+  );
 };
 
 const __batchEntities = async (
   request: Request,
-  response: Response,
   payload: string | Buffer,
   filename: string,
   mainJobId: string,
@@ -174,7 +167,6 @@ const __batchEntities = async (
     session: request.session,
     clientIp,
   });
-  let result: any;
   const params = new URLSearchParams({
     filename,
     ...(extraMediafileType && { extra_mediafile_type: extraMediafileType }),
@@ -182,21 +174,16 @@ const __batchEntities = async (
     ...(type && { type: type }),
   });
 
-  try {
-    result = await datasource.post(
-      `${env.api.collectionApiUrl}/batch?${params.toString()}`,
-      {
-        headers: {
-          'Content-Type': contentTypeHeader,
-          'Accept': acceptHeader,
-        },
-        body: payload,
-      }
-    );
-  } catch (exception: any) {
-    response.status(extractErrorCode(exception)).end(JSON.stringify(exception));
-  }
-  return result;
+  return await datasource.post(
+    `${env.api.collectionApiUrl}/batch?${params.toString()}`,
+    {
+      headers: {
+        'Content-Type': contentTypeHeader,
+        'Accept': acceptHeader,
+      },
+      body: payload,
+    }
+  );
 };
 
 const __createMediafileForEntity = async (
