@@ -1,6 +1,6 @@
 import {Entity, EntityInput, Entitytyping, MediaFile, MediaFileEntity, Metadata, Resolvers} from "./generated-types/type-defs";
 import { GraphQLError } from "graphql";
-import {ContextValue, type CollectionAPIEntity, getEntityId, resolveId, resolveRelations, simpleReturn} from "base-graphql";
+import {ContextValue, type CollectionAPIEntity, getMediafileId, resolveId, resolveRelations, simpleReturn} from "base-graphql";
 
 export const mediafileResolver: Resolvers<ContextValue> = {
   Query: {
@@ -199,10 +199,10 @@ export const mediafileResolver: Resolvers<ContextValue> = {
   },
   MediaFileEntity: {
     id: async (parent: any) => {
-      return getEntityId(parent);
+      return getMediafileId(parent);
     },
     uuid: async (parent: any) => {
-      return getEntityId(parent);
+      return getMediafileId(parent);
     },
     type: async (parent: any) => 'MediaFile',
     intialValues: async (parent: any, _args) => {

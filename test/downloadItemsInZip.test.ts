@@ -3,6 +3,7 @@ import { mediafileResolver } from '../mediafileResolver';
 
 vi.mock('base-graphql', () => ({
   getEntityId: vi.fn(),
+  getMediafileId: vi.fn(),
   resolveId: vi.fn(),
   resolveRelations: vi.fn(),
   simpleReturn: vi.fn(),
