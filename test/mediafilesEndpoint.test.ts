@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import nodeFetch from 'node-fetch';
+import { fetchWithTokenRefresh } from 'base-graphql';
 import applyMediaFileEndpoint, {
   resolveExternalDownloadUrlToInternalUrl,
 } from '../endpoints/mediafilesEndpoint';
@@ -98,11 +99,19 @@ describe('mediafile endpoint', () => {
     return res;
   };
 
-  const request = (headers: Record<string, string> = {}): any => ({
+  const request = (
+    headers: Record<string, string> = {},
+    query: Record<string, string> = {}
+  ): any => ({
     originalUrl: '/api/mediafile/abc123',
-    query: {},
+    query,
     headers,
   });
+
+  const mockTranscodeLocation = (location: string) =>
+    vi.mocked(fetchWithTokenRefresh).mockResolvedValueOnce({
+      json: async () => ({ transcode_file_location: location }),
+    } as any);
 
   beforeEach(() => {
     vi.mocked(nodeFetch).mockReset();
@@ -150,5 +159,42 @@ describe('mediafile endpoint', () => {
     expect(res.headers['content-length']).toBe('5000');
     expect(res.headers['accept-ranges']).toBe('bytes');
     expect(res.headers['content-range']).toBeUndefined();
+  });
+
+  it('names the download after the extension of the stored file', async () => {
+    mockTranscodeLocation(
+      'https://podiumnet-uat.elody.eu/storage/v1/download/abc-inscriptions_1.docx'
+    );
+    mockUpstream(200, {
+      'content-type':
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    const res = mockResponse();
+
+    await getMediafileHandler()(
+      request({}, { originalFilename: 'inscriptions_1' }),
+      res,
+      vi.fn()
+    );
+
+    expect(res.headers['content-disposition']).toBe(
+      'attachment; filename="inscriptions_1.docx"'
+    );
+  });
+
+  it('falls back to the content type when the stored file has no extension', async () => {
+    mockTranscodeLocation('https://podiumnet-uat.elody.eu/storage/v1/download/abc');
+    mockUpstream(200, { 'content-type': 'image/jpeg' });
+    const res = mockResponse();
+
+    await getMediafileHandler()(
+      request({}, { originalFilename: 'photo' }),
+      res,
+      vi.fn()
+    );
+
+    expect(res.headers['content-disposition']).toBe(
+      'attachment; filename="photo.jpeg"'
+    );
   });
 });
