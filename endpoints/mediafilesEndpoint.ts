@@ -113,7 +113,8 @@ const applyMediaFileEndpoint = (app: Express, environment: Environment) => {
           if (value) res.setHeader(header, value);
         }
 
-        const extension = contentType.split('/')[1] || '';
+        const storedExtension = downloadUrl.split(/[?#]/)[0].split('/').pop()?.match(/\.([^.]+)$/)?.[1];
+        const extension = storedExtension || contentType.split('/')[1] || '';
         if (originalFilename && extension) {
           res.setHeader('Content-Disposition', `attachment; filename="${originalFilename}.${extension}"`);
         }
