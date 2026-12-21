@@ -7,6 +7,7 @@ import {
   responseInterceptor,
 } from 'http-proxy-middleware';
 import nodeFetch from 'node-fetch';
+import { pipeline } from 'node:stream';
 
 function extractIdFromMediafilePath(path: string): string | null {
   const regex = /\/api\/mediafile\/([a-f\d-]+)-[^\/]+$/;
@@ -119,7 +120,13 @@ const applyMediaFileEndpoint = (app: Express, environment: Environment) => {
           res.setHeader('Content-Disposition', `attachment; filename="${originalFilename}.${extension}"`);
         }
 
-        fileResponse.body!.pipe(res);
+        // pipeline, not pipe: a client that disconnects (seeking, aborted range
+        // requests) must close the upstream response too, or its unread data
+        // stays in the kernel's socket buffers until the pod is OOM-killed
+        pipeline(fileResponse.body!, res, (error: any) => {
+          if (error && error.code !== 'ERR_STREAM_PREMATURE_CLOSE')
+            console.error('Mediafile stream failed:', error.message);
+        });
       } catch (error) {
         next(error);
       }

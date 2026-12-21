@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import nodeFetch from 'node-fetch';
 import { fetchWithTokenRefresh } from 'base-graphql';
+import { PassThrough, Writable } from 'node:stream';
 import applyMediaFileEndpoint, {
   resolveExternalDownloadUrlToInternalUrl,
 } from '../endpoints/mediafilesEndpoint';
@@ -80,24 +81,34 @@ describe('mediafile endpoint', () => {
   };
 
   const mockUpstream = (status: number, headers: Record<string, string>) => {
-    const pipe = vi.fn();
+    const body = new PassThrough();
     vi.mocked(nodeFetch).mockResolvedValue({
       ok: status >= 200 && status < 300,
       status,
       headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
-      body: { pipe },
+      body,
     } as any);
-    return pipe;
+    return body;
   };
 
   const mockResponse = () => {
-    const res: any = { headers: {} as Record<string, string> };
+    const chunks: Buffer[] = [];
+    const res: any = new Writable({
+      write(chunk, _encoding, callback) {
+        chunks.push(Buffer.from(chunk));
+        callback();
+      },
+    });
+    res.headers = {} as Record<string, string>;
+    res.received = () => Buffer.concat(chunks).toString();
     res.setHeader = vi.fn((name: string, value: string) => {
       res.headers[name.toLowerCase()] = value;
     });
     res.status = vi.fn(() => res);
     return res;
   };
+
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
 
   const request = (
     headers: Record<string, string> = {},
@@ -118,7 +129,7 @@ describe('mediafile endpoint', () => {
   });
 
   it('forwards the Range header and relays a partial response', async () => {
-    const pipe = mockUpstream(206, {
+    const body = mockUpstream(206, {
       'content-type': 'video/mp4',
       'content-length': '1000',
       'content-range': 'bytes 500-1499/5000',
@@ -138,7 +149,10 @@ describe('mediafile endpoint', () => {
     expect(res.headers['content-length']).toBe('1000');
     expect(res.headers['content-range']).toBe('bytes 500-1499/5000');
     expect(res.headers['accept-ranges']).toBe('bytes');
-    expect(pipe).toHaveBeenCalledWith(res);
+
+    body.end('partial content');
+    await settle();
+    expect(res.received()).toBe('partial content');
   });
 
   it('requests the full file when no Range header is sent', async () => {
@@ -196,5 +210,17 @@ describe('mediafile endpoint', () => {
     expect(res.headers['content-disposition']).toBe(
       'attachment; filename="photo.jpeg"'
     );
+  });
+
+  it('closes the upstream stream when the client disconnects', async () => {
+    const body = mockUpstream(200, { 'content-type': 'video/mp4' });
+    const res = mockResponse();
+
+    await getMediafileHandler()(request(), res, vi.fn());
+    body.write('first chunk');
+    res.destroy();
+    await settle();
+
+    expect(body.destroyed).toBe(true);
   });
 });
