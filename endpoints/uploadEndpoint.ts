@@ -256,7 +256,7 @@ const __createStandaloneMediafile = async (
   };
 
   return await datasource.post(
-    `${env.api.collectionApiUrl}/entities?create_mediafile=1&mediafile_filename=${request.query.filename}`,
+    `${env.api.collectionApiUrl}/entities?create_mediafile=1&mediafile_filename=${encodeURIComponent(request.query.filename as string)}`,
     {
       body,
       headers: {
