@@ -4,3 +4,4 @@
 !*.d.ts
 !*.schema.ts
 !*.queries.ts
+/pnpm-workspace.yaml
