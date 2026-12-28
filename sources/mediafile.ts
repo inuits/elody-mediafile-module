@@ -1,4 +1,4 @@
-import { AuthRESTDataSource, setId, setType } from "base-graphql";
+import { AuthRESTDataSource, setId, setType } from "@elody/base-graphql";
 import {
     Collection,
     Entitytyping, Maybe,

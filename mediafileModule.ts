@@ -8,9 +8,9 @@ import { OcrService } from './sources/ocr';
 import { applyUploadEndpoint } from './endpoints/uploadEndpoint';
 import { applyDownloadZipEndpoint } from './endpoints/downloadZipEndpoint';
 import applyMediaFileEndpoint from './endpoints/mediafilesEndpoint';
-import { defineElodyModule } from 'base-graphql';
+import { defineElodyModule } from '@elody/base-graphql';
 
-declare module "base-graphql" {
+declare module "@elody/base-graphql" {
   interface DataSources {
     MediafileAPI: MediafileAPI;
     TranscodeService: MediafileTranscodeService;

@@ -1,4 +1,4 @@
-import { TranscodeService } from 'base-graphql';
+import { TranscodeService } from '@elody/base-graphql';
 import {MediaFile, TranscodeType} from "../generated-types/type-defs";
 
 export class MediafileTranscodeService extends TranscodeService {

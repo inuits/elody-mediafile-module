@@ -1,4 +1,4 @@
-import { AuthRESTDataSource } from 'base-graphql';
+import { AuthRESTDataSource } from '@elody/base-graphql';
 
 export class OcrService extends AuthRESTDataSource {
   public baseURL = `${this.environment.api.ocrService}/`;

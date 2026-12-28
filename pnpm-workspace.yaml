@@ -2,10 +2,6 @@ packages:
   - "."
 # Our own packages are used right after publishing, so they skip pnpm's one-day release delay.
 minimumReleaseAgeExclude:
-  - "base-graphql"
-  - "import-module"
-  - "mediafile-module"
-  - "saved-search-module"
-  - "session-vue-3-oidc-library"
+  - "@elody/*"
 strictDepBuilds: false
 verifyDepsBeforeRun: false

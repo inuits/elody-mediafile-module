@@ -3,7 +3,7 @@ import { applyUploadEndpoint } from "../endpoints/uploadEndpoint";
 
 const post = vi.hoisted(() => vi.fn());
 
-vi.mock("base-graphql", () => ({
+vi.mock("@elody/base-graphql", () => ({
   AuthRESTDataSource: class {
     post = post;
   },

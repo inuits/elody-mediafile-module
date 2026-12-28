@@ -1,6 +1,6 @@
 {
-  "name": "mediafile-module",
-  "version": "0.0.50",
+  "name": "@elody/mediafile-module",
+  "version": "0.0.51",
   "license": "MIT",
   "main": "./mediafileModule.ts",
   "scripts": {
@@ -23,10 +23,10 @@
     "typescript": "^5.0.0"
   },
   "peerDependencies": {
-    "base-graphql": "*"
+    "@elody/base-graphql": "*"
   },
   "devDependencies": {
-    "base-graphql": "*",
+    "@elody/base-graphql": "*",
     "vitest": "^4.1.11"
   },
   "publishConfig": {

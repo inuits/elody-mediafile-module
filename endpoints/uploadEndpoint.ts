@@ -1,7 +1,7 @@
-import { AuthRESTDataSource, getCurrentEnvironment, extractErrorCode } from 'base-graphql';
+import { AuthRESTDataSource, getCurrentEnvironment, extractErrorCode } from '@elody/base-graphql';
 import { Express, Request, Response } from 'express';
 import { EntityInput, Entitytyping } from '../generated-types/type-defs';
-import { Environment } from 'base-graphql';
+import { Environment } from '@elody/base-graphql';
 
 export const applyUploadEndpoint = (app: Express) => {
   const env: Environment = getCurrentEnvironment();

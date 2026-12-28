@@ -1,5 +1,5 @@
 import { Express, Request, Response } from 'express';
-import { getCurrentEnvironment, fetchWithTokenRefresh } from 'base-graphql';
+import { getCurrentEnvironment, fetchWithTokenRefresh } from '@elody/base-graphql';
 
 export const applyDownloadZipEndpoint = (app: Express) => {
   app.get(

@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import nodeFetch from 'node-fetch';
-import { fetchWithTokenRefresh } from 'base-graphql';
+import { fetchWithTokenRefresh } from '@elody/base-graphql';
 import applyMediaFileEndpoint, {
   resolveExternalDownloadUrlToInternalUrl,
 } from '../endpoints/mediafilesEndpoint';
 
-vi.mock('base-graphql', () => ({
+vi.mock('@elody/base-graphql', () => ({
   getCurrentEnvironment: vi.fn(),
   extractErrorCode: vi.fn(),
   fetchWithTokenRefresh: vi.fn(async () => ({

@@ -1,6 +1,6 @@
 import {Entity, EntityInput, Entitytyping, MediaFile, MediaFileEntity, Metadata, Resolvers} from "./generated-types/type-defs";
 import { GraphQLError } from "graphql";
-import {ContextValue, type CollectionAPIEntity, getMediafileId, resolveId, resolveRelations, simpleReturn} from "base-graphql";
+import {ContextValue, type CollectionAPIEntity, getMediafileId, resolveId, resolveRelations, simpleReturn} from "@elody/base-graphql";
 
 export const mediafileResolver: Resolvers<ContextValue> = {
   Query: {

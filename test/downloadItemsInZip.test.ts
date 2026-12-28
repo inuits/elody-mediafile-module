@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { mediafileResolver } from '../mediafileResolver';
 
-vi.mock('base-graphql', () => ({
+vi.mock('@elody/base-graphql', () => ({
   getEntityId: vi.fn(),
   getMediafileId: vi.fn(),
   resolveId: vi.fn(),

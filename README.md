@@ -48,9 +48,9 @@ A `graphql-modules` module that handles all mediafile concerns in the Elody plat
 
 ## DataSources
 
-All sources extend `AuthRESTDataSource` from `base-graphql` and are available as `context.dataSources.*` in every resolver.
+All sources extend `AuthRESTDataSource` from `@elody/base-graphql` and are available as `context.dataSources.*` in every resolver.
 
-### `CollectionAPI` (from `base-graphql`)
+### `CollectionAPI` (from `@elody/base-graphql`)
 The shared collection-api data source. The mediafile module uses it for all mediafile-related collection-api calls — no separate `MediafileAPI` data source exists.
 
 | Method | REST call | Description |
@@ -62,7 +62,7 @@ The shared collection-api data source. The mediafile module uses it for all medi
 | `linkMediafileToEntity(entityId, input)` | `POST /entities/{entityId}/mediafiles` | Attach a mediafile to an entity |
 
 ### `MediafileTranscodeService`
-Extends `TranscodeService` from `base-graphql`.
+Extends `TranscodeService` from `@elody/base-graphql`.
 
 | Method | REST call | Description |
 |--------|-----------|-------------|
@@ -131,7 +131,7 @@ enum Collection { mediafiles, ... }
 Import `mediafileElodyConfig` and spread it into your `baseGraphql` setup:
 
 ```ts
-import { mediafileElodyConfig } from 'mediafile-module';
+import { mediafileElodyConfig } from '@elody/mediafile-module';
 
 const config = {
   modules: [...mediafileElodyConfig.modules],
@@ -140,7 +140,7 @@ const config = {
 };
 ```
 
-The module merges three additional data sources into the `DataSources` interface (via declaration merging in `mediafileModule.ts`). Mediafile-related collection-api calls go through the existing `CollectionAPI` from `base-graphql`.
+The module merges three additional data sources into the `DataSources` interface (via declaration merging in `mediafileModule.ts`). Mediafile-related collection-api calls go through the existing `CollectionAPI` from `@elody/base-graphql`.
 
 ---
 

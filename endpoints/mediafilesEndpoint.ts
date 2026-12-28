@@ -1,6 +1,6 @@
 import { Express, Response, Request, NextFunction } from 'express';
-import { getCurrentEnvironment, fetchWithTokenRefresh, extractErrorCode } from 'base-graphql';
-import { Environment } from 'base-graphql';
+import { getCurrentEnvironment, fetchWithTokenRefresh, extractErrorCode } from '@elody/base-graphql';
+import { Environment } from '@elody/base-graphql';
 import { Collection } from '../generated-types/type-defs';
 import {
   createProxyMiddleware,
